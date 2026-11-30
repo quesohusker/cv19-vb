@@ -188,7 +188,7 @@
       "2023": 0.497,
       "2024": 0.497,
       "2025": 0.627,
-      "2026": 0.587
+      "2026": 0.586
     }
   },
   "opponent_adjustment": {
@@ -1681,43 +1681,43 @@
       "2026": {
         "Back row": {
           "aces_per_set": {
-            "league_mean": 0.1696,
-            "ridge": 113.0,
+            "league_mean": 0.1697,
+            "ridge": 113.6,
             "opponent_effect_sd": 0.0331,
-            "player_effect_sd": 0.1221,
-            "player_matches": 24786,
+            "player_effect_sd": 0.1222,
+            "player_matches": 24903,
             "opponents": 367
           },
           "assists_per_set": {
             "league_mean": 0.5289,
-            "ridge": 113.0,
+            "ridge": 113.6,
             "opponent_effect_sd": 0.0534,
             "player_effect_sd": 0.4907,
-            "player_matches": 24786,
+            "player_matches": 24903,
             "opponents": 367
           },
           "attacks_per_set": {
-            "league_mean": 0.1592,
-            "ridge": 113.0,
-            "opponent_effect_sd": 0.0451,
+            "league_mean": 0.1586,
+            "ridge": 113.6,
+            "opponent_effect_sd": 0.045,
             "player_effect_sd": 0.46,
-            "player_matches": 24786,
+            "player_matches": 24903,
             "opponents": 367
           },
           "blocks_per_set": {
             "league_mean": 0.0014,
-            "ridge": 113.0,
+            "ridge": 113.6,
             "opponent_effect_sd": 0.0015,
             "player_effect_sd": 0.0136,
-            "player_matches": 24786,
+            "player_matches": 24903,
             "opponents": 367
           },
           "digs_per_set": {
-            "league_mean": 2.313,
-            "ridge": 113.0,
-            "opponent_effect_sd": 0.1812,
-            "player_effect_sd": 1.3966,
-            "player_matches": 24786,
+            "league_mean": 2.3127,
+            "ridge": 113.6,
+            "opponent_effect_sd": 0.1807,
+            "player_effect_sd": 1.3968,
+            "player_matches": 24903,
             "opponents": 367
           },
           "hit_pct": {
@@ -1729,315 +1729,315 @@
             "opponents": 294
           },
           "kills_per_set": {
-            "league_mean": 0.0317,
-            "ridge": 113.0,
+            "league_mean": 0.0316,
+            "ridge": 113.6,
             "opponent_effect_sd": 0.0136,
             "player_effect_sd": 0.1492,
-            "player_matches": 24786,
+            "player_matches": 24903,
             "opponents": 367
           },
           "reception_err_rate": {
             "league_mean": 0.0581,
-            "ridge": 393.3,
+            "ridge": 395.2,
             "opponent_effect_sd": 0.008,
             "player_effect_sd": 0.0546,
-            "player_matches": 18568,
+            "player_matches": 18657,
             "opponents": 367
           },
           "receptions_per_set": {
-            "league_mean": 3.5023,
-            "ridge": 113.0,
-            "opponent_effect_sd": 0.2717,
-            "player_effect_sd": 1.9675,
-            "player_matches": 24786,
+            "league_mean": 3.5019,
+            "ridge": 113.6,
+            "opponent_effect_sd": 0.2716,
+            "player_effect_sd": 1.9676,
+            "player_matches": 24903,
             "opponents": 367
           }
         },
         "Front-row hitter": {
           "aces_per_set": {
-            "league_mean": 0.062,
-            "ridge": 75.1,
+            "league_mean": 0.0622,
+            "ridge": 75.5,
             "opponent_effect_sd": 0.0196,
-            "player_effect_sd": 0.0988,
-            "player_matches": 17138,
+            "player_effect_sd": 0.0989,
+            "player_matches": 17232,
             "opponents": 367
           },
           "assists_per_set": {
             "league_mean": 0.0612,
-            "ridge": 75.1,
+            "ridge": 75.5,
             "opponent_effect_sd": 0.0173,
-            "player_effect_sd": 0.0761,
-            "player_matches": 17138,
+            "player_effect_sd": 0.076,
+            "player_matches": 17232,
             "opponents": 367
           },
           "attacks_per_set": {
-            "league_mean": 5.4413,
-            "ridge": 75.1,
-            "opponent_effect_sd": 0.2613,
-            "player_effect_sd": 1.8485,
-            "player_matches": 17138,
+            "league_mean": 5.4383,
+            "ridge": 75.5,
+            "opponent_effect_sd": 0.2601,
+            "player_effect_sd": 1.8503,
+            "player_matches": 17232,
             "opponents": 367
           },
           "blocks_per_set": {
-            "league_mean": 0.2783,
-            "ridge": 75.1,
-            "opponent_effect_sd": 0.0351,
+            "league_mean": 0.2785,
+            "ridge": 75.5,
+            "opponent_effect_sd": 0.035,
             "player_effect_sd": 0.1431,
-            "player_matches": 17138,
+            "player_matches": 17232,
             "opponents": 367
           },
           "digs_per_set": {
-            "league_mean": 0.6364,
-            "ridge": 75.1,
-            "opponent_effect_sd": 0.0819,
-            "player_effect_sd": 0.4192,
-            "player_matches": 17138,
+            "league_mean": 0.6365,
+            "ridge": 75.5,
+            "opponent_effect_sd": 0.0814,
+            "player_effect_sd": 0.4188,
+            "player_matches": 17232,
             "opponents": 367
           },
           "hit_pct": {
-            "league_mean": 0.2088,
-            "ridge": 406.7,
-            "opponent_effect_sd": 0.0316,
-            "player_effect_sd": 0.1131,
-            "player_matches": 15598,
+            "league_mean": 0.209,
+            "ridge": 408.6,
+            "opponent_effect_sd": 0.0315,
+            "player_effect_sd": 0.1132,
+            "player_matches": 15674,
             "opponents": 367
           },
           "kills_per_set": {
-            "league_mean": 2.0026,
-            "ridge": 75.1,
-            "opponent_effect_sd": 0.1441,
-            "player_effect_sd": 0.8232,
-            "player_matches": 17138,
+            "league_mean": 2.0024,
+            "ridge": 75.5,
+            "opponent_effect_sd": 0.1435,
+            "player_effect_sd": 0.8238,
+            "player_matches": 17232,
             "opponents": 367
           },
           "reception_err_rate": {
-            "league_mean": 0.0845,
-            "ridge": 14.4,
-            "opponent_effect_sd": 0.0372,
+            "league_mean": 0.0843,
+            "ridge": 14.5,
+            "opponent_effect_sd": 0.0371,
             "player_effect_sd": 0.1078,
-            "player_matches": 1683,
+            "player_matches": 1688,
             "opponents": 344
           },
           "receptions_per_set": {
-            "league_mean": 0.245,
-            "ridge": 75.1,
-            "opponent_effect_sd": 0.0606,
-            "player_effect_sd": 0.3471,
-            "player_matches": 17138,
+            "league_mean": 0.2446,
+            "ridge": 75.5,
+            "opponent_effect_sd": 0.0604,
+            "player_effect_sd": 0.3472,
+            "player_matches": 17232,
             "opponents": 367
           }
         },
         "Middle blocker": {
           "aces_per_set": {
-            "league_mean": 0.0768,
-            "ridge": 113.7,
-            "opponent_effect_sd": 0.0183,
+            "league_mean": 0.0767,
+            "ridge": 114.2,
+            "opponent_effect_sd": 0.0182,
             "player_effect_sd": 0.0951,
-            "player_matches": 25359,
+            "player_matches": 25477,
             "opponents": 367
           },
           "assists_per_set": {
             "league_mean": 0.0706,
-            "ridge": 113.7,
+            "ridge": 114.2,
             "opponent_effect_sd": 0.0142,
             "player_effect_sd": 0.1035,
-            "player_matches": 25359,
+            "player_matches": 25477,
             "opponents": 367
           },
           "attacks_per_set": {
-            "league_mean": 3.5612,
-            "ridge": 113.7,
-            "opponent_effect_sd": 0.1712,
-            "player_effect_sd": 1.6611,
-            "player_matches": 25359,
+            "league_mean": 3.5609,
+            "ridge": 114.2,
+            "opponent_effect_sd": 0.1708,
+            "player_effect_sd": 1.6604,
+            "player_matches": 25477,
             "opponents": 367
           },
           "blocks_per_set": {
-            "league_mean": 0.4766,
-            "ridge": 113.7,
+            "league_mean": 0.4769,
+            "ridge": 114.2,
             "opponent_effect_sd": 0.0497,
-            "player_effect_sd": 0.2305,
-            "player_matches": 25359,
+            "player_effect_sd": 0.2304,
+            "player_matches": 25477,
             "opponents": 367
           },
           "digs_per_set": {
-            "league_mean": 0.3482,
-            "ridge": 113.7,
-            "opponent_effect_sd": 0.0454,
-            "player_effect_sd": 0.2375,
-            "player_matches": 25359,
+            "league_mean": 0.3479,
+            "ridge": 114.2,
+            "opponent_effect_sd": 0.0455,
+            "player_effect_sd": 0.2374,
+            "player_matches": 25477,
             "opponents": 367
           },
           "hit_pct": {
-            "league_mean": 0.2799,
-            "ridge": 401.4,
-            "opponent_effect_sd": 0.0334,
-            "player_effect_sd": 0.1519,
-            "player_matches": 22098,
+            "league_mean": 0.28,
+            "ridge": 403.3,
+            "opponent_effect_sd": 0.0333,
+            "player_effect_sd": 0.1516,
+            "player_matches": 22201,
             "opponents": 367
           },
           "kills_per_set": {
-            "league_mean": 1.4925,
-            "ridge": 113.7,
-            "opponent_effect_sd": 0.1224,
-            "player_effect_sd": 0.7504,
-            "player_matches": 25359,
+            "league_mean": 1.4927,
+            "ridge": 114.2,
+            "opponent_effect_sd": 0.1223,
+            "player_effect_sd": 0.7506,
+            "player_matches": 25477,
             "opponents": 367
           },
           "reception_err_rate": {
-            "league_mean": 0.0656,
-            "ridge": 12.0,
-            "opponent_effect_sd": 0.0294,
-            "player_effect_sd": 0.113,
-            "player_matches": 1031,
+            "league_mean": 0.0654,
+            "ridge": 12.1,
+            "opponent_effect_sd": 0.0292,
+            "player_effect_sd": 0.1125,
+            "player_matches": 1038,
             "opponents": 277
           },
           "receptions_per_set": {
             "league_mean": 0.1573,
-            "ridge": 113.7,
+            "ridge": 114.2,
             "opponent_effect_sd": 0.0523,
-            "player_effect_sd": 0.3528,
-            "player_matches": 25359,
+            "player_effect_sd": 0.3527,
+            "player_matches": 25477,
             "opponents": 367
           }
         },
         "Setter": {
           "aces_per_set": {
-            "league_mean": 0.2053,
-            "ridge": 87.1,
+            "league_mean": 0.2054,
+            "ridge": 87.5,
             "opponent_effect_sd": 0.0404,
-            "player_effect_sd": 0.1336,
-            "player_matches": 19168,
+            "player_effect_sd": 0.1337,
+            "player_matches": 19256,
             "opponents": 367
           },
           "assists_per_set": {
-            "league_mean": 5.5817,
-            "ridge": 87.1,
-            "opponent_effect_sd": 0.3567,
-            "player_effect_sd": 3.1312,
-            "player_matches": 19168,
+            "league_mean": 5.585,
+            "ridge": 87.5,
+            "opponent_effect_sd": 0.3562,
+            "player_effect_sd": 3.131,
+            "player_matches": 19256,
             "opponents": 367
           },
           "attacks_per_set": {
-            "league_mean": 0.972,
-            "ridge": 87.1,
-            "opponent_effect_sd": 0.0877,
-            "player_effect_sd": 1.0045,
-            "player_matches": 19168,
+            "league_mean": 0.9733,
+            "ridge": 87.5,
+            "opponent_effect_sd": 0.0876,
+            "player_effect_sd": 1.0054,
+            "player_matches": 19256,
             "opponents": 367
           },
           "blocks_per_set": {
-            "league_mean": 0.0937,
-            "ridge": 87.1,
-            "opponent_effect_sd": 0.0157,
-            "player_effect_sd": 0.105,
-            "player_matches": 19168,
+            "league_mean": 0.0939,
+            "ridge": 87.5,
+            "opponent_effect_sd": 0.0158,
+            "player_effect_sd": 0.1049,
+            "player_matches": 19256,
             "opponents": 367
           },
           "digs_per_set": {
-            "league_mean": 1.7301,
-            "ridge": 87.1,
-            "opponent_effect_sd": 0.1637,
-            "player_effect_sd": 0.8025,
-            "player_matches": 19168,
+            "league_mean": 1.7303,
+            "ridge": 87.5,
+            "opponent_effect_sd": 0.164,
+            "player_effect_sd": 0.8022,
+            "player_matches": 19256,
             "opponents": 367
           },
           "hit_pct": {
-            "league_mean": 0.2269,
-            "ridge": 75.4,
-            "opponent_effect_sd": 0.0429,
-            "player_effect_sd": 0.1896,
-            "player_matches": 7403,
+            "league_mean": 0.2268,
+            "ridge": 75.9,
+            "opponent_effect_sd": 0.0428,
+            "player_effect_sd": 0.1895,
+            "player_matches": 7443,
             "opponents": 364
           },
           "kills_per_set": {
-            "league_mean": 0.3213,
-            "ridge": 87.1,
+            "league_mean": 0.3216,
+            "ridge": 87.5,
             "opponent_effect_sd": 0.0426,
-            "player_effect_sd": 0.3689,
-            "player_matches": 19168,
+            "player_effect_sd": 0.3688,
+            "player_matches": 19256,
             "opponents": 367
           },
           "receptions_per_set": {
-            "league_mean": 0.0948,
-            "ridge": 87.1,
-            "opponent_effect_sd": 0.0282,
-            "player_effect_sd": 0.4584,
-            "player_matches": 19168,
+            "league_mean": 0.0951,
+            "ridge": 87.5,
+            "opponent_effect_sd": 0.0279,
+            "player_effect_sd": 0.4578,
+            "player_matches": 19256,
             "opponents": 367
           }
         },
         "Six-rotation hitter": {
           "aces_per_set": {
-            "league_mean": 0.1909,
-            "ridge": 120.8,
-            "opponent_effect_sd": 0.0357,
-            "player_effect_sd": 0.1347,
-            "player_matches": 26447,
+            "league_mean": 0.1907,
+            "ridge": 121.4,
+            "opponent_effect_sd": 0.0358,
+            "player_effect_sd": 0.1345,
+            "player_matches": 26570,
             "opponents": 367
           },
           "assists_per_set": {
             "league_mean": 0.1587,
-            "ridge": 120.8,
+            "ridge": 121.4,
             "opponent_effect_sd": 0.0194,
-            "player_effect_sd": 0.1175,
-            "player_matches": 26447,
+            "player_effect_sd": 0.1171,
+            "player_matches": 26570,
             "opponents": 367
           },
           "attacks_per_set": {
-            "league_mean": 6.7049,
-            "ridge": 120.8,
-            "opponent_effect_sd": 0.2724,
-            "player_effect_sd": 2.9714,
-            "player_matches": 26447,
+            "league_mean": 6.7077,
+            "ridge": 121.4,
+            "opponent_effect_sd": 0.2726,
+            "player_effect_sd": 2.974,
+            "player_matches": 26570,
             "opponents": 367
           },
           "blocks_per_set": {
             "league_mean": 0.1683,
-            "ridge": 120.8,
+            "ridge": 121.4,
             "opponent_effect_sd": 0.0207,
-            "player_effect_sd": 0.0981,
-            "player_matches": 26447,
+            "player_effect_sd": 0.098,
+            "player_matches": 26570,
             "opponents": 367
           },
           "digs_per_set": {
-            "league_mean": 1.7078,
-            "ridge": 120.8,
-            "opponent_effect_sd": 0.1386,
-            "player_effect_sd": 0.7828,
-            "player_matches": 26447,
+            "league_mean": 1.7079,
+            "ridge": 121.4,
+            "opponent_effect_sd": 0.1389,
+            "player_effect_sd": 0.7829,
+            "player_matches": 26570,
             "opponents": 367
           },
           "hit_pct": {
-            "league_mean": 0.1819,
-            "ridge": 807.1,
-            "opponent_effect_sd": 0.028,
-            "player_effect_sd": 0.0978,
-            "player_matches": 22593,
+            "league_mean": 0.182,
+            "ridge": 811.3,
+            "opponent_effect_sd": 0.0279,
+            "player_effect_sd": 0.0977,
+            "player_matches": 22698,
             "opponents": 367
           },
           "kills_per_set": {
-            "league_mean": 2.2717,
-            "ridge": 120.8,
+            "league_mean": 2.273,
+            "ridge": 121.4,
             "opponent_effect_sd": 0.1369,
-            "player_effect_sd": 1.1473,
-            "player_matches": 26447,
+            "player_effect_sd": 1.1483,
+            "player_matches": 26570,
             "opponents": 367
           },
           "reception_err_rate": {
             "league_mean": 0.061,
-            "ridge": 526.0,
-            "opponent_effect_sd": 0.008,
+            "ridge": 528.7,
+            "opponent_effect_sd": 0.0081,
             "player_effect_sd": 0.0339,
-            "player_matches": 22802,
+            "player_matches": 22909,
             "opponents": 367
           },
           "receptions_per_set": {
-            "league_mean": 4.3828,
-            "ridge": 120.8,
-            "opponent_effect_sd": 0.2922,
-            "player_effect_sd": 1.7529,
-            "player_matches": 26447,
+            "league_mean": 4.3841,
+            "ridge": 121.4,
+            "opponent_effect_sd": 0.292,
+            "player_effect_sd": 1.754,
+            "player_matches": 26570,
             "opponents": 367
           }
         }
@@ -2062,9 +2062,9 @@
         "full_season_est": 0.484
       },
       "attacks_per_set": {
-        "split_half": 0.694,
+        "split_half": 0.695,
         "n": 5663,
-        "full_season_est": 0.819
+        "full_season_est": 0.82
       },
       "digs_per_set": {
         "split_half": 0.97,
@@ -2112,117 +2112,117 @@
         "full_season_est": 0.76
       },
       "reception_err_rate": {
-        "split_half": 0.315,
+        "split_half": 0.316,
         "n": 4041,
-        "full_season_est": 0.479
+        "full_season_est": 0.48
       }
     },
     "Front-row hitter": {
       "kills_per_set": {
         "split_half": 0.89,
-        "n": 3355,
+        "n": 3356,
         "full_season_est": 0.942
       },
       "attacks_per_set": {
         "split_half": 0.911,
-        "n": 3355,
+        "n": 3356,
         "full_season_est": 0.953
       },
       "digs_per_set": {
         "split_half": 0.72,
-        "n": 3355,
+        "n": 3356,
         "full_season_est": 0.837
       },
       "receptions_per_set": {
         "split_half": 0.816,
-        "n": 3355,
+        "n": 3356,
         "full_season_est": 0.899
       },
       "assists_per_set": {
         "split_half": 0.374,
-        "n": 3355,
+        "n": 3356,
         "full_season_est": 0.544
       },
       "aces_per_set": {
-        "split_half": 0.768,
-        "n": 3355,
-        "full_season_est": 0.869
+        "split_half": 0.767,
+        "n": 3356,
+        "full_season_est": 0.868
       },
       "serve_err_per_set": {
-        "split_half": 0.803,
-        "n": 3355,
+        "split_half": 0.804,
+        "n": 3356,
         "full_season_est": 0.891
       },
       "ace_share": {
-        "split_half": 0.319,
+        "split_half": 0.32,
         "n": 641,
-        "full_season_est": 0.484
+        "full_season_est": 0.485
       },
       "blocks_per_set": {
         "split_half": 0.758,
-        "n": 3355,
+        "n": 3356,
         "full_season_est": 0.862
       },
       "hit_pct": {
         "split_half": 0.513,
-        "n": 3324,
+        "n": 3325,
         "full_season_est": 0.678
       },
       "reception_err_rate": {
-        "split_half": 0.166,
-        "n": 607,
-        "full_season_est": 0.285
+        "split_half": 0.168,
+        "n": 609,
+        "full_season_est": 0.288
       }
     },
     "Middle blocker": {
       "kills_per_set": {
         "split_half": 0.95,
-        "n": 6305,
+        "n": 6306,
         "full_season_est": 0.974
       },
       "attacks_per_set": {
         "split_half": 0.963,
-        "n": 6305,
+        "n": 6306,
         "full_season_est": 0.981
       },
       "digs_per_set": {
         "split_half": 0.841,
-        "n": 6305,
+        "n": 6306,
         "full_season_est": 0.914
       },
       "receptions_per_set": {
         "split_half": 0.641,
-        "n": 6305,
+        "n": 6306,
         "full_season_est": 0.781
       },
       "assists_per_set": {
-        "split_half": 0.543,
-        "n": 6305,
-        "full_season_est": 0.704
+        "split_half": 0.545,
+        "n": 6306,
+        "full_season_est": 0.706
       },
       "aces_per_set": {
         "split_half": 0.832,
-        "n": 6305,
+        "n": 6306,
         "full_season_est": 0.908
       },
       "serve_err_per_set": {
         "split_half": 0.853,
-        "n": 6305,
+        "n": 6306,
         "full_season_est": 0.921
       },
       "ace_share": {
-        "split_half": 0.374,
+        "split_half": 0.375,
         "n": 1405,
-        "full_season_est": 0.544
+        "full_season_est": 0.545
       },
       "blocks_per_set": {
         "split_half": 0.878,
-        "n": 6305,
+        "n": 6306,
         "full_season_est": 0.935
       },
       "hit_pct": {
-        "split_half": 0.51,
-        "n": 4709,
+        "split_half": 0.509,
+        "n": 4713,
         "full_season_est": 0.675
       },
       "reception_err_rate": {
@@ -2248,9 +2248,9 @@
         "full_season_est": 0.964
       },
       "receptions_per_set": {
-        "split_half": 0.492,
+        "split_half": 0.491,
         "n": 4412,
-        "full_season_est": 0.66
+        "full_season_est": 0.659
       },
       "assists_per_set": {
         "split_half": 0.98,
@@ -2258,9 +2258,9 @@
         "full_season_est": 0.99
       },
       "aces_per_set": {
-        "split_half": 0.744,
+        "split_half": 0.745,
         "n": 4412,
-        "full_season_est": 0.853
+        "full_season_est": 0.854
       },
       "serve_err_per_set": {
         "split_half": 0.83,
@@ -2268,29 +2268,29 @@
         "full_season_est": 0.907
       },
       "ace_share": {
-        "split_half": 0.372,
-        "n": 2657,
-        "full_season_est": 0.542
+        "split_half": 0.373,
+        "n": 2658,
+        "full_season_est": 0.543
       },
       "blocks_per_set": {
-        "split_half": 0.873,
+        "split_half": 0.874,
         "n": 4412,
-        "full_season_est": 0.932
+        "full_season_est": 0.933
       },
       "hit_pct": {
-        "split_half": 0.425,
+        "split_half": 0.424,
         "n": 1732,
         "full_season_est": 0.596
       },
       "assist_rate": {
         "split_half": 0.765,
-        "n": 3172,
+        "n": 3173,
         "full_season_est": 0.867
       },
       "reception_err_rate": {
-        "split_half": 0.396,
+        "split_half": 0.392,
         "n": 107,
-        "full_season_est": 0.567
+        "full_season_est": 0.563
       }
     },
     "Six-rotation hitter": {
@@ -2331,7 +2331,7 @@
       },
       "ace_share": {
         "split_half": 0.414,
-        "n": 3298,
+        "n": 3299,
         "full_season_est": 0.586
       },
       "blocks_per_set": {
@@ -2345,9 +2345,9 @@
         "full_season_est": 0.715
       },
       "assist_rate": {
-        "split_half": 0.615,
+        "split_half": 0.613,
         "n": 116,
-        "full_season_est": 0.762
+        "full_season_est": 0.76
       },
       "reception_err_rate": {
         "split_half": 0.39,

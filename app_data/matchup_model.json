@@ -141,66 +141,66 @@
       "season": "2026",
       "spec": "elo",
       "held_out": true,
-      "n": 4945,
-      "accuracy": 0.7589,
-      "log_loss": 0.4923,
-      "brier": 0.1631
+      "n": 4968,
+      "accuracy": 0.7595,
+      "log_loss": 0.4918,
+      "brier": 0.1629
     },
     {
       "season": "2026",
       "spec": "ridge",
       "held_out": true,
-      "n": 4945,
-      "accuracy": 0.727,
-      "log_loss": 0.5341,
-      "brier": 0.1797
+      "n": 4968,
+      "accuracy": 0.7273,
+      "log_loss": 0.5336,
+      "brier": 0.1795
     },
     {
       "season": "2026",
       "spec": "blend",
       "held_out": true,
-      "n": 4945,
-      "accuracy": 0.7579,
-      "log_loss": 0.485,
-      "brier": 0.1606
+      "n": 4968,
+      "accuracy": 0.7585,
+      "log_loss": 0.4846,
+      "brier": 0.1604
     }
   ],
   "calibration_current": [
     {
       "bin": "50%-60%",
-      "n": 797,
+      "n": 799,
       "predicted": 0.5483,
-      "actual": 0.5295
+      "actual": 0.5294
     },
     {
       "bin": "60%-70%",
-      "n": 811,
-      "predicted": 0.6501,
-      "actual": 0.6264
+      "n": 816,
+      "predicted": 0.6503,
+      "actual": 0.6287
     },
     {
       "bin": "70%-80%",
-      "n": 928,
-      "predicted": 0.7499,
-      "actual": 0.7263
+      "n": 929,
+      "predicted": 0.75,
+      "actual": 0.7266
     },
     {
       "bin": "80%-90%",
-      "n": 1037,
+      "n": 1044,
       "predicted": 0.8519,
-      "actual": 0.8206
+      "actual": 0.8209
     },
     {
       "bin": "90%-95%",
-      "n": 691,
+      "n": 694,
       "predicted": 0.9262,
-      "actual": 0.9161
+      "actual": 0.915
     },
     {
       "bin": "95%-100%",
-      "n": 681,
+      "n": 686,
       "predicted": 0.974,
-      "actual": 0.9692
+      "actual": 0.9694
     }
   ],
   "calibration_fit": [
@@ -345,13 +345,13 @@
   ],
   "persistence": {
     "team_seasons": 1679,
-    "odd_vs_even": -0.058,
+    "odd_vs_even": -0.059,
     "first_vs_second_half": -0.097,
     "year_over_year": {
       "2022-2023": -0.047,
       "2023-2024": -0.096,
       "2024-2025": -0.127,
-      "2025-2026": -0.23
+      "2025-2026": -0.228
     },
     "z_sd": 0.958,
     "share_beyond_2sd": 0.038,
@@ -360,10 +360,10 @@
   },
   "schedule": {
     "season": "2026",
-    "games": 22,
-    "first": "2026-11-27",
-    "last": "2026-11-28",
-    "read": "2026-11-27",
+    "games": 32,
+    "first": "2026-12-03",
+    "last": "2026-12-04",
+    "read": "2026-11-29",
     "fallback_teams": [],
     "fallback_pct": 0.05
   }
