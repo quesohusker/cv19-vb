@@ -196,23 +196,31 @@ function autoplay() {
   }
   S.sel = null; OD = null; S.view = 4; draw();
 }
-function chalk(slots) {
-  const res = {};
+function chalk(slots, picks = {}) {
+  const res = {}, own = {};
   for (let r = 1; r <= 6; r++) {
-    res[r] = [];
+    res[r] = []; own[r] = [];
     for (let j = 0; j < nM(r); j++) {
-      const [a, b] = teamsIn(r, j, slots, res);
-      res[r].push(prob(a, b, hostOf(r, j, slots)) >= 0.5 ? a : b);
+      const [a, b] = teamsIn(r, j, slots, res), pk = (picks[r] || {})[j];
+      const mine = pk === a || pk === b;
+      res[r].push(mine ? pk : prob(a, b, hostOf(r, j, slots)) >= 0.5 ? a : b);
+      own[r].push(mine);
     }
   }
-  return res;
+  return {res, own};
 }
 
 // ------------------------------------------------------------------ PDF
 // Page 1 is the whole tournament as a printed bracket: two regions down each side
 // flowing in, the Final Four in the middle. The pages after list every match.
 function makePDF(filled = false) {
-  const R = filled ? chalk(S.slots) : S.results, P = filled ? {} : S.picks;
+  const C = filled ? chalk(S.slots, S.picks) : null;
+  const R = filled ? C.res : S.results, P = filled ? {} : S.picks;
+  const mine = filled ? Object.values(C.own).flat().filter(Boolean).length : 0;
+  const style = (bold, L, g) => {
+    const it = mine > 0 && L > 0 && !C.own[L][g];
+    return bold ? (it ? "bolditalic" : "bold") : (it ? "italic" : "normal");
+  };
   const doc = new window.jspdf.jsPDF({orientation: "landscape", unit: "pt", format: "letter"});
   const W = 792, H = 612, M = 24, colW = 62;
   const ink = 20, mute = 140, sc = scoreboard();
@@ -224,16 +232,18 @@ function makePDF(filled = false) {
   };
   const footer = n => {
     doc.setFont("helvetica", "normal"); doc.setFontSize(7); doc.setTextColor(mute);
-    doc.text(`QuesoHusker's Volleyball · ${filled ? "picked" : "simulated"} with the app's matchup predictor · page ${n}`, M, H - 12);
+    doc.text(`QuesoHusker's Volleyball · ${!filled ? "simulated with the app's matchup predictor" : mine === 63 ? "your picks" : mine ? "your picks, the rest from the app's matchup predictor" : "picked with the app's matchup predictor"} · page ${n}`, M, H - 12);
   };
 
   doc.setFont("helvetica", "bold"); doc.setFontSize(15); doc.setTextColor(ink);
   const played = Object.keys(R).length > 0;     // a blank bracket prints as one
   doc.text(`NCAA Women's Volleyball Tournament ${D.season}` +
-           (filled ? ": the predictor's bracket" : played ? ": a simulated bracket" : ""), M, M + 8);
+           (filled ? (mine ? ": your bracket" : ": the predictor's bracket") : played ? ": a simulated bracket" : ""), M, M + 8);
   doc.setFont("helvetica", "normal"); doc.setFontSize(8.5); doc.setTextColor(90);
   doc.text((LOCKED ? "Official NCAA bracket." : `Seeded by ${D.basis_label}.`) +
-           (filled ? ` Champion: ${champ}.  The favorite advances in every match.` :
+           (filled ? ` Champion: ${champ}.  ` + (mine === 63 ? "Your picks in every match." : mine ?
+                     `Your picks in ${mine} of 63 matches; the favorite in the rest, in italics.` :
+                     "The favorite advances in every match.") :
             played ? ` Champion: ${champ || "not yet decided"}.  Your picks: ${sc.pts} of ` +
                      `${sc.possible} points.` : "") +
            `  Printed ${new Date().toLocaleDateString()}.`, M, M + 22);
@@ -276,7 +286,7 @@ function makePDF(filled = false) {
         const next = R[L + 1] || null;
         const out = next && !next.includes(s.t);
         const seed = seedOf(s.t);
-        doc.setFont("helvetica", L > 0 && !out ? "bold" : "normal");
+        doc.setFont("helvetica", filled ? style(L > 0 && !out, L, s.g) : L > 0 && !out ? "bold" : "normal");
         doc.setFontSize(6.4); doc.setTextColor(out ? mute : ink);
         doc.text(fit(`${seed ? seed + " " : ""}${s.t}`, colW - 9), x0 + 1.5, yy - 1.6);
         if (L >= 1 && (P[L] || {})[s.g]) {   // was this match picked right?
@@ -301,7 +311,7 @@ function makePDF(filled = false) {
     doc.setDrawColor(150); doc.setLineWidth(0.5); doc.line(x0, mid, x1, mid);
     if (!t) return;
     const lost = R[6] && R[6][0] !== t;
-    doc.setFont("helvetica", lost ? "normal" : "bold"); doc.setFontSize(7);
+    doc.setFont("helvetica", filled ? style(!lost, 5, g) : lost ? "normal" : "bold"); doc.setFontSize(7);
     doc.setTextColor(lost ? mute : ink);
     doc.text(fit(`${seedOf(t) || ""} ${t}`.trim(), x1 - x0 - 9), x0 + 1.5, mid - 1.8);
     const pk = (P[5] || {})[g];
@@ -313,7 +323,7 @@ function makePDF(filled = false) {
   doc.setFont("helvetica", "normal"); doc.setFontSize(6.5); doc.setTextColor(mute);
   doc.text("CHAMPION", W / 2, mid - 46, {align: "center"});
   doc.setDrawColor(228, 28, 56); doc.setLineWidth(1); doc.roundedRect(cx0 + 4, mid - 40, cx1 - cx0 - 8, 22, 3, 3);
-  doc.setFont("helvetica", "bold"); doc.setFontSize(9.5); doc.setTextColor(ink);
+  doc.setFont("helvetica", filled ? style(true, 6, 0) : "bold"); doc.setFontSize(9.5); doc.setTextColor(ink);
   doc.text(champ ? fit(champ, cx1 - cx0 - 14) : "TBD", W / 2, mid - 25.5, {align: "center"});
   const cp = (P[6] || {})[0];
   if (champ && cp) dot(cp === champ, cx1 - 10, mid - 29);
@@ -544,7 +554,7 @@ function draw() {
     bar = `<span class="stage">Set the field</span>
       <button class="primary" id="lock">Lock the field and start picking</button>
       <button id="auto" title="Picks the favorite in every match and plays out the whole tournament">Pick Favorites</button>
-      <button id="pdffill" title="A PDF with the favorite picked in every match, first round through the final">Download pre-filled bracket</button>
+      <button id="pdffill" title="A one-page PDF of your picks, with the favorite in every match you have not picked, first round through the final">Download pre-filled bracket</button>
       <button id="reset">Reset to projection</button>`;
     help = `Drag a team onto another slot to swap them, or drag one in from the list on the right to replace a team in the field. On a touch screen, tap one team and then another. Seeds belong to the slot, so a team takes the seed of the slot it lands in.`;
   } else if (r <= 6) {
@@ -556,13 +566,13 @@ function draw() {
       <button id="reroll" ${r > 1 ? "" : "disabled"}>Re-roll the ${r > 1 ? RN[r - 1].toLowerCase() : "last round"}</button>
       <button id="auto" title="Picks the favorite in every match you have not picked and plays out every remaining round">Pick Favorites</button>
       <button id="pdf">Download PDF</button>
-      <button id="pdffill" title="A PDF with the favorite picked in every match, first round through the final">Download pre-filled bracket</button>
+      <button id="pdffill" title="A one-page PDF of your picks, with the favorite in every match you have not picked, first round through the final">Download pre-filled bracket</button>
       <button id="reset">Start over</button>`;
     help = `Click a team to pick it and it moves on to its next match, so you can fill the bracket out to a champion before simulating anything. Changing a pick clears that team from the later rounds you had it in. A pick whose team is knocked out stays on your bracket and scores nothing. The percentages are the predictor's win chances, with the home edge for campus hosts in the first two rounds. Unpicked matches score nothing. This round's favorites picks the likelier team in every match of this round you have not picked yourself; Pick Favorites does that for every round and plays the tournament out.`;
   } else {
     bar = `<span class="stage">Tournament complete</span>
       <button class="primary" id="pdf">Download PDF</button>
-      <button id="pdffill" title="A PDF with the favorite picked in every match, first round through the final">Download pre-filled bracket</button>
+      <button id="pdffill" title="A one-page PDF of your picks, with the favorite in every match you have not picked, first round through the final">Download pre-filled bracket</button>
       <button id="reroll">Re-roll the final</button><button id="reset">Start over</button>`;
     help = "";
   }
