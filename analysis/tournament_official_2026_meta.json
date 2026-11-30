@@ -1,0 +1,14 @@
+{
+ "season":"2026",
+ "sims":5000,
+ "seed":2026,
+ "mode":"official bracket",
+ "ratings_through":"2026-11-28",
+ "tournament_matches_already_played":0,
+ "regions":[
+  "Nebraska",
+  "Louisville",
+  "Pittsburgh",
+  "Kentucky"
+ ]
+}
