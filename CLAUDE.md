@@ -144,9 +144,10 @@ as a seventh because it measures something nothing else on the board does.
 
 ## App conventions
 
-- Nine tabs. Every page ends with an **Ask an LLM** panel (a Markdown export of what the
-  page is showing) and a **Download table (PNG)** button. Both are expected on a new
-  page; `ask_panel()` and `app/png.py` are the shared helpers.
+- Nine tabs. The app opens on Bracket (`default=` in `st.tabs`, which needs Streamlit
+  1.50+); the tab order is unchanged. Every page ends with an **Ask an LLM** panel (a
+  Markdown export of what the page is showing) and a **Download table (PNG)** button.
+  Both are expected on a new page; `ask_panel()` and `app/png.py` are the shared helpers.
 - Tables are hand-built HTML against `table.grid`, not `st.dataframe`. The PNG export
   collects its plain cells in the same loop that emits the markup so the two cannot
   drift.

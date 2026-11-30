@@ -2088,7 +2088,7 @@ st.sidebar.caption(f"NCAA women's D1 · {min(D.seasons())}-{max(D.seasons())} ·
 
 tabs = st.tabs(["Stat Comparison", f"The Volleyball {GRADE_MAX}", "Power Rankings",
                 "Matchup Predictor", "Expected Wins", "Bracket", "Strength of Schedule",
-                "Position Rankings", "How it works"])
+                "Position Rankings", "How it works"], default="Bracket")
 with tabs[0]:
     page_comparison(season, home, away)
 with tabs[1]:
