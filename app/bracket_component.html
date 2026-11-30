@@ -89,10 +89,12 @@ const REGNAME = g => (D.region_names || [])[g] || S.slots[g * 16];
 const ORDER = {};            // pool order follows the seeding metric
 D.order.forEach((t, i) => ORDER[t] = i);
 let S, OD = null;            // state, and the odds cached against it
+// the committee's bracket is the bracket: it opens straight into picking, unedited
+const LOCKED = D.basis === "official";
 
 function fresh() {
-  S = {slots: D.slots.slice(), pool: D.pool.slice(), round: 0, picks: {}, results: {},
-       view: 0, sel: null, filter: ""};
+  S = {slots: D.slots.slice(), pool: D.pool.slice(), round: LOCKED ? 1 : 0, picks: {},
+       results: {}, view: 0, sel: null, filter: ""};
   OD = null;
 }
 
@@ -196,11 +198,14 @@ function makePDF() {
   };
 
   doc.setFont("helvetica", "bold"); doc.setFontSize(15); doc.setTextColor(ink);
-  doc.text(`NCAA Women's Volleyball Tournament ${D.season}: a simulated bracket`, M, M + 8);
+  const played = Object.keys(S.results).length > 0;     // a blank bracket prints as one
+  doc.text(`NCAA Women's Volleyball Tournament ${D.season}` +
+           (played ? ": a simulated bracket" : ""), M, M + 8);
   doc.setFont("helvetica", "normal"); doc.setFontSize(8.5); doc.setTextColor(90);
-  doc.text(`Seeded by ${D.basis_label}. Champion: ${champ || "not yet decided"}.  ` +
-           `Your picks: ${sc.pts} of ${sc.possible} points.  Generated ${new Date().toLocaleDateString()}.`,
-           M, M + 22);
+  doc.text((LOCKED ? "Official NCAA bracket." : `Seeded by ${D.basis_label}.`) +
+           (played ? ` Champion: ${champ || "not yet decided"}.  Your picks: ${sc.pts} of ` +
+                     `${sc.possible} points.` : "") +
+           `  Printed ${new Date().toLocaleDateString()}.`, M, M + 22);
 
   const top = M + 34, bottom = H - M - 16, rowH = (bottom - top) / 34;
   // one side of the bracket: two regions, top then bottom, as levels 0 (first-round
@@ -325,7 +330,8 @@ function makePDF() {
 }
 
 function reset() {
-  if (!confirm("Start over from the projected field? Picks and results are cleared.")) return;
+  if (!confirm(LOCKED ? "Start over? Picks and results are cleared."
+                      : "Start over from the projected field? Picks and results are cleared.")) return;
   fresh(); draw();
 }
 
@@ -501,20 +507,20 @@ function draw() {
   if (r === 0) {
     bar = `<span class="stage">Set the field</span>
       <button class="primary" id="lock">Lock the field and start picking</button>
-      <button id="auto" title="Picks the favorite in every match and simulates the whole tournament">Auto-generate the bracket</button>
+      <button id="auto" title="Picks the favorite in every match and plays out the whole tournament">Pick Favorites</button>
       <button id="reset">Reset to projection</button>`;
     help = `Drag a team onto another slot to swap them, or drag one in from the list on the right to replace a team in the field. On a touch screen, tap one team and then another. Seeds belong to the slot, so a team takes the seed of the slot it lands in.`;
   } else if (r <= 6) {
     const done = Object.keys(S.picks[r] || {}).length;
     bar = `<span class="stage">${RN[r]}</span>
       <span class="help" style="margin:0">${done} of ${nM(r)} picked</span>
-      <button id="fav">Fill in the favorites</button>
+      <button id="fav" title="Picks the favorite in every match of this round you have not picked">This round's favorites</button>
       <button class="primary" id="sim">Simulate the ${RN[r].toLowerCase()}</button>
       <button id="reroll" ${r > 1 ? "" : "disabled"}>Re-roll the ${r > 1 ? RN[r - 1].toLowerCase() : "last round"}</button>
-      <button id="auto" title="Picks the favorite in every match you have not picked and simulates every remaining round">Auto-generate the rest</button>
+      <button id="auto" title="Picks the favorite in every match you have not picked and plays out every remaining round">Pick Favorites</button>
       <button id="pdf">Download PDF</button>
       <button id="reset">Start over</button>`;
-    help = `Click a team in each highlighted match to pick it. The percentages are the predictor's win chances, with the home edge for campus hosts in the first two rounds. Unpicked matches score nothing. Fill in the favorites picks the likelier team in every match you have not picked yourself.`;
+    help = `Click a team in each highlighted match to pick it. The percentages are the predictor's win chances, with the home edge for campus hosts in the first two rounds. Unpicked matches score nothing. This round's favorites picks the likelier team in every match of this round you have not picked yourself; Pick Favorites does that for every round and plays the tournament out.`;
   } else {
     bar = `<span class="stage">Tournament complete</span>
       <button class="primary" id="pdf">Download PDF</button>

@@ -2014,10 +2014,11 @@ def page_bracket(season: str, home: str, away: str) -> None:
                    + b["official_error"])
     f = b["fields"][basis]
     st.markdown(f'<p class="sublabel">'
-                + (f"The committee's {season} bracket. " if official else
-                   f"A projected 64-team field for {season}, seeded by {pick.lower()}. ")
-                + 'Rearrange it, lock it, then pick and simulate one round at a time. '
-                  'Changing the choice above starts a new bracket.</p>',
+                + (f"The committee's {season} bracket, locked as published. Pick and "
+                   "simulate one round at a time. " if official else
+                   f"A projected 64-team field for {season}, seeded by {pick.lower()}. "
+                   "Rearrange it, lock it, then pick and simulate one round at a time. ")
+                + 'Changing the choice above starts a new bracket.</p>',
                 unsafe_allow_html=True)
     bracket_note(b)
     teams = {t: dict(v, color=T.team_colors(t)[0]) for t, v in b["teams"].items()}
