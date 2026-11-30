@@ -44,6 +44,8 @@
   .row.pickable { cursor:pointer; } .row.pickable:hover { background:rgba(128,128,128,.12); }
   .row.picked { box-shadow:inset 3px 0 0 var(--accent); background:rgba(228,28,56,.14); }
   .row.won .name { font-weight:700; } .row.lost .name { color:var(--muted); }
+  .row.out .name { text-decoration:line-through; color:var(--muted); }
+  .bust { font-size:11px; color:var(--miss); padding:3px 8px; }
   .row.drag { cursor:grab; }
   .row.over, .pool.over { outline:2px dashed var(--accent); outline-offset:-2px; }
   .row.sel { outline:2px solid var(--accent); outline-offset:-2px; }
@@ -127,6 +129,13 @@ function teamsIn(r, j, slots, res) {
 }
 const regionOf = (r, j) => r <= 4 ? Math.floor(j / (16 >> r)) : null;
 const seedOf = t => { const i = S.slots.indexOf(t); return i < 0 ? null : SEEDS[i]; };
+function shownIn(r, j) {
+  if (r === 1 || S.results[r - 1]) return teamsIn(r, j, S.slots, S.results);
+  const p = S.picks[r - 1] || {};
+  return (r === 5 ? SEMIS[j] : [2 * j, 2 * j + 1]).map(g => p[g] || null);
+}
+const nextOf = (r, j) => r <= 3 ? j >> 1 : r === 4 ? SEMIS.findIndex(s => s.includes(j)) : 0;
+const isOut = t => S.round > 1 && !S.results[S.round - 1].includes(t);
 
 function simRound(r, slots, res) {
   const out = [];
@@ -139,7 +148,16 @@ function simRound(r, slots, res) {
 
 // ------------------------------------------------------------------ actions
 function lockField() { S.round = 1; S.sel = null; draw(); }
-function pick(r, j, t) { if (r !== S.round) return; (S.picks[r] ||= {})[j] = t; draw(); }
+function pick(r, j, t) {
+  if (S.round < 1 || r < S.round || isOut(t) || !shownIn(r, j).includes(t)) return;
+  const p = (S.picks[r] ||= {}), old = p[j];
+  p[j] = t;
+  for (let rr = r + 1, k = nextOf(r, j); old && old !== t && rr <= 6; k = nextOf(rr, k), rr++) {
+    if ((S.picks[rr] || {})[k] !== old) break;
+    delete S.picks[rr][k];
+  }
+  draw();
+}
 function pickFavorites() {
   const r = S.round; S.picks[r] ||= {};
   for (let j = 0; j < nM(r); j++) {
@@ -159,7 +177,7 @@ function simulate() {
 function reroll() {                                     // replay the last round played
   const r = S.round - 1;
   if (r < 1) return;
-  delete S.results[r]; delete S.picks[r + 1];
+  delete S.results[r];
   S.round = r; simulate();
 }
 // The computer plays it out: the favorite in every match still unpicked, then every
@@ -425,11 +443,13 @@ function row(t, opts) {
 }
 
 function matchBox(r, j) {
-  const [a, b] = teamsIn(r, j, S.slots, S.results);
+  const [a, b] = shownIn(r, j);
   const host = hostOf(r, j, S.slots);
   const done = S.results[r] ? S.results[r][j] : null;
   const pk = (S.picks[r] || {})[j];
-  const live = S.round === r && a && b;
+  const live = S.round >= 1 && r >= S.round && a && b;
+  const cur = S.round === r && a && b;
+  const bust = pk && a && b && pk !== a && pk !== b;
   const pa = a && b ? prob(a, b, host) : null;
   const one = (t, p, slotIdx) => {
     const cls = [], o = {};
@@ -437,18 +457,19 @@ function matchBox(r, j) {
       cls.push("drag");
       if (S.sel && S.sel.kind === "slot" && S.sel.i === slotIdx) cls.push("sel");
       o.attrs = `draggable="true" data-slot="${slotIdx}"`;
-    } else if (live) {
+    } else if (live && !isOut(t)) {
       cls.push("pickable");
       o.attrs = `data-pick="${r},${j}" data-team="${esc(t)}"`;
     }
     if (pk === t) cls.push("picked");
+    if (t && r > S.round && isOut(t)) cls.push("out");
     if (done) cls.push(done === t ? "won" : "lost");
     if (done && pk === t) o.mark = done === t ? "ok" : "no";
     o.cls = cls; o.seed = t ? seedOf(t) : ""; o.p = p; o.host = t && t === host;
     return row(t, o);
   };
   const ia = r === 1 ? 2 * j : null;
-  return `<div class="match${live ? " current" : ""}">${one(a, pa, ia)}${one(b, pa == null ? null : 1 - pa, ia == null ? null : ia + 1)}</div>`;
+  return `<div class="match${cur ? " current" : ""}">${one(a, pa, ia)}${one(b, pa == null ? null : 1 - pa, ia == null ? null : ia + 1)}${bust ? `<div class="bust">Your pick, ${esc(pk)}, was knocked out</div>` : ""}</div>`;
 }
 
 function regionView(g) {
@@ -465,8 +486,9 @@ function regionView(g) {
 function finalFourView() {
   let html = `<div class="bracket ff"><div class="col"><h4>${RN[5]}</h4><div class="cb">${matchBox(5, 0)}${matchBox(5, 1)}</div></div>
               <div class="col"><h4>${RN[6]}</h4><div class="cb">${matchBox(6, 0)}</div></div><div class="col"><h4>Champion</h4><div class="cb">`;
-  const c = S.results[6] ? S.results[6][0] : null;
-  html += `<div class="match">${row(c, {seed: c ? seedOf(c) : "", tbd: "TBD", cls: c ? ["won"] : []})}</div></div></div></div>`;
+  const c = S.results[6] ? S.results[6][0] : (S.picks[6] || {})[0] || null;
+  const cc = S.results[6] ? ["won"] : c ? ["picked"].concat(isOut(c) ? ["out"] : []) : [];
+  html += `<div class="match">${row(c, {seed: c ? seedOf(c) : "", tbd: "TBD", cls: cc})}</div></div></div></div>`;
   return html;
 }
 
@@ -536,7 +558,7 @@ function draw() {
       <button id="pdf">Download PDF</button>
       <button id="pdffill" title="A PDF with the favorite picked in every match, first round through the final">Download pre-filled bracket</button>
       <button id="reset">Start over</button>`;
-    help = `Click a team in each highlighted match to pick it. The percentages are the predictor's win chances, with the home edge for campus hosts in the first two rounds. Unpicked matches score nothing. This round's favorites picks the likelier team in every match of this round you have not picked yourself; Pick Favorites does that for every round and plays the tournament out.`;
+    help = `Click a team to pick it and it moves on to its next match, so you can fill the bracket out to a champion before simulating anything. Changing a pick clears that team from the later rounds you had it in. A pick whose team is knocked out stays on your bracket and scores nothing. The percentages are the predictor's win chances, with the home edge for campus hosts in the first two rounds. Unpicked matches score nothing. This round's favorites picks the likelier team in every match of this round you have not picked yourself; Pick Favorites does that for every round and plays the tournament out.`;
   } else {
     bar = `<span class="stage">Tournament complete</span>
       <button class="primary" id="pdf">Download PDF</button>

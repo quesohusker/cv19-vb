@@ -175,7 +175,12 @@ as a seventh because it measures something nothing else on the board does.
   1-8 per region on an S-curve, the 2025-26 format. Once
   `tournament/official_bracket_<season>.csv` exists it is offered first, with its own
   seeds, pod and regional hosts and printed-order semifinals (`tournament/README.md`),
-  and it is locked: it opens on the first round, with no field editing. "Pick
+  and it is locked: it opens on the first round, with no field editing. A pick moves
+  the team into its next match (`shownIn`): a match shows the simulated winners once the
+  round before it is played, the reader's picks until then, so the whole bracket can be
+  filled before anything is simulated. Changing a pick clears that team from the later
+  rounds along its path; a pick knocked out by a simulation stays and scores nothing,
+  as in a bracket pool. "Pick
   Favorites" picks the favorite wherever the reader has not picked and simulates to
   a champion; "This round's favorites" does the current round only. "Download PDF"
   page 1 is a standard landscape bracket, blank if nothing has been played. "Download
