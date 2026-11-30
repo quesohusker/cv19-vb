@@ -178,7 +178,10 @@ as a seventh because it measures something nothing else on the board does.
   and it is locked: it opens on the first round, with no field editing. "Pick
   Favorites" picks the favorite wherever the reader has not picked and simulates to
   a champion; "This round's favorites" does the current round only. "Download PDF"
-  page 1 is a standard landscape bracket, blank if nothing has been played. "Download PDF" is built in the browser with
+  page 1 is a standard landscape bracket, blank if nothing has been played. "Download
+  pre-filled bracket" is the same PDF with no simulation: the favorite advances in every
+  match from the field on screen to a champion (`chalk()`), and the match pages give
+  each pick's win chance. Both PDFs are built in the browser with
   jsPDF 2.5.2, vendored at `app/vendor/` (MIT) and inlined into the page rather than
   loaded from a CDN, so it works wherever the app does.
 - `analytics/tournament_sim.py` plays out the rest of the season, the field and the
