@@ -301,9 +301,9 @@ function makePDF(filled = false) {
   if (champ && cp) dot(cp === champ, cx1 - 10, mid - 29);
   doc.setFont("helvetica", "normal"); doc.setFontSize(6.5); doc.setTextColor(mute);
   doc.text("Final Four: left semifinal joins the two left regions, right the two right", W / 2, mid + 16, {align: "center", maxWidth: cx1 - cx0});
-  doc.text(filled ? "Each pick's win chance is listed on the next pages"
-                  : "Dots: your pick was right (green) or wrong (red)", W / 2, bottom + 2, {align: "center"});
+  if (!filled) doc.text("Dots: your pick was right (green) or wrong (red)", W / 2, bottom + 2, {align: "center"});
   footer(1);
+  if (filled) { doc.save(`volleyball_bracket_${D.season}_prefilled.pdf`); return; }
 
   // every match, round by round
   let page = 1, y = 0;
@@ -311,10 +311,9 @@ function makePDF(filled = false) {
   const newPage = () => {
     doc.addPage("letter", "landscape"); page++; y = M + 10;
     doc.setFont("helvetica", "bold"); doc.setFontSize(12); doc.setTextColor(ink);
-    doc.text(`${filled ? "Every pick" : "Every match"}, ${D.season}`, M, y); y += 16;
+    doc.text(`Every match, ${D.season}`, M, y); y += 16;
     doc.setFontSize(7.5); doc.setTextColor(mute);
-    (filled ? ["Round", "Region", "Match (win chance)", "Pick", "Pick's chance", ""]
-            : ["Round", "Region", "Match (win chance)", "Winner", "Your pick", ""]).forEach((h, i) => doc.text(h, cols[i], y));
+    ["Round", "Region", "Match (win chance)", "Winner", "Your pick", ""].forEach((h, i) => doc.text(h, cols[i], y));
     y += 10; footer(page);
   };
   newPage();
@@ -331,9 +330,7 @@ function makePDF(filled = false) {
       doc.text(rg != null ? `${REGNAME(rg)} region` : "Final Four", cols[1], y);
       doc.text(fit(p != null ? `${nm(a)} (${pct(p)}) v ${nm(b)}` : `${nm(a)} v ${nm(b)}`, 185), cols[2], y);
       doc.setFont("helvetica", "bold"); doc.text(w ? fit(w, 95) : "", cols[3], y);
-      doc.setFont("helvetica", "normal");
-      if (filled) doc.text(p != null ? pct(w === a ? p : 1 - p) : "-", cols[4], y);
-      else doc.text(pk ? fit(pk, 110) : "-", cols[4], y);
+      doc.setFont("helvetica", "normal"); doc.text(pk ? fit(pk, 110) : "-", cols[4], y);
       if (w && pk) {
         const ok = pk === w;
         doc.setTextColor(ok ? 34 : 200, ok ? 140 : 38, ok ? 70 : 38);
@@ -343,7 +340,7 @@ function makePDF(filled = false) {
     }
     y += 4;
   }
-  doc.save(`volleyball_bracket_${D.season}${filled ? "_prefilled" : ""}.pdf`);
+  doc.save(`volleyball_bracket_${D.season}.pdf`);
 }
 
 function reset() {
