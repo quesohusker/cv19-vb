@@ -3,8 +3,8 @@
  "sims":5000,
  "seed":2026,
  "mode":"official bracket",
- "ratings_through":"2026-11-28",
- "tournament_matches_already_played":0,
+ "ratings_through":"2026-12-03",
+ "tournament_matches_already_played":18,
  "regions":[
   "Nebraska",
   "Louisville",
