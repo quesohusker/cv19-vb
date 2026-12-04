@@ -336,7 +336,8 @@ def summarise(df: pd.DataFrame, sims: int) -> pd.DataFrame:
 
 # Selection Sunday by season: a match between two bracket teams after it is a
 # tournament match, and --official takes its real result instead of simulating it.
-SELECTION_SUNDAY = {"2026": "2026-11-29"}
+# One copy, in app/bracket.py, which the Bracket tab reads too.
+SELECTION_SUNDAY = BR.SELECTION_SUNDAY
 
 
 def run_official(season: str, sims: int, seed: int) -> tuple[pd.DataFrame, dict]:

@@ -2027,7 +2027,7 @@ def page_bracket(season: str, home: str, away: str) -> None:
                "slots": f["slots"], "pool": f["pool"], "order": f["order"]}
     if official:
         payload.update({k: f[k] for k in ("seeds", "pod_host_pos", "regional_hosts",
-                                           "semis", "region_names")})
+                                           "semis", "region_names", "actual")})
     components.html(BRACKET_HTML.replace("/*__DATA__*/null", json.dumps(payload))
                     .replace("<!--__JSPDF__-->", f"<script>{JSPDF}</script>"),
                     height=980, scrolling=True)

@@ -180,7 +180,13 @@ as a seventh because it measures something nothing else on the board does.
   round before it is played, the reader's picks until then, so the whole bracket can be
   filled before anything is simulated. Changing a pick clears that team from the later
   rounds along its path; a pick knocked out by a simulation stays and scores nothing,
-  as in a bracket pool. "Pick
+  as in a bracket pool. Real results: `actual_results()` walks the tournament matches
+  played since Selection Sunday through the official bracket and sends them as
+  `actual`; the page shows them as Final, closes them to picks, simulates around them
+  (rounds finished for real are pre-filled and cannot be re-rolled), and scores the
+  reader's picks against them separately from any simulation. The reader's official
+  picks are kept in the browser's localStorage (one key per season), and "Save/Load
+  bracket file" moves them as JSON between devices. "Pick
   Favorites" picks the favorite wherever the reader has not picked and simulates to
   a champion; "This round's favorites" does the current round only. "Download PDF"
   page 1 is a standard landscape bracket, blank if nothing has been played. "Download

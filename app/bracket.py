@@ -53,6 +53,34 @@ INDEPENDENT = "DI Independent"
 # Hand-kept tournament facts: automatic bids as they are won, and the official bracket
 # once the committee publishes it. See tournament/README.md.
 TOURNEY_DIR = Path(__file__).resolve().parent.parent / "tournament"
+# a match between two bracket teams after Selection Sunday is a tournament match
+SELECTION_SUNDAY = {"2026": "2026-11-29"}
+SEMIS_ADJACENT = [[0, 1], [2, 3]]
+
+
+def actual_results(season: str, slots: list[str]) -> dict[int, dict[int, str]]:
+    """The real winner of every tournament match played so far, by round and match:
+    {round: {match: winner}}, walked through the bracket in printed order."""
+    if season not in SELECTION_SUNDAY:
+        return {}
+    m = D.matches()
+    m = m[(m.season == season) & (m.match_date > SELECTION_SUNDAY[season])
+          & m.team.isin(slots) & m.opponent.isin(slots) & (m.won == 1)]
+    won = {frozenset((t, o)): t for t, o in zip(m.team, m.opponent)}
+    out: dict[int, dict[int, str]] = {}
+    alive = {j: (slots[2 * j], slots[2 * j + 1]) for j in range(FIELD // 2)}
+    for r in range(1, 7):
+        out[r] = {j: won[frozenset(p)] for j, p in alive.items() if frozenset(p) in won}
+        w = out[r]
+        if r < 4:
+            alive = {k: (w[2 * k], w[2 * k + 1]) for k in range(len(alive) // 2)
+                     if 2 * k in w and 2 * k + 1 in w}
+        elif r == 4:
+            alive = {k: tuple(w[g] for g in s) for k, s in enumerate(SEMIS_ADJACENT)
+                     if all(g in w for g in s)}
+        elif r == 5:
+            alive = {0: (w[0], w[1])} if 0 in w and 1 in w else {}
+    return {r: v for r, v in out.items() if v}
 # slot -> seed inside a region of 16, in bracket order, top to bottom: the 1 seed's pod
 # at the top and the 2 seed's at the bottom, as every printed bracket has it. Pairs
 # (0,1), (2,3), ... meet in the first round; each block of four is one campus pod,
@@ -262,8 +290,11 @@ def bracket_data(season: str) -> dict | None:
         ob, official_error = None, str(e)
     if ob:
         ranked = t.sort_values("rpi", ascending=False).team.tolist()
+        actual = actual_results(season, ob["slots"])
         fields["official"] = dict(ob, order=ranked,
-                                  pool=[x for x in ranked if x not in ob["slots"]])
+                                  pool=[x for x in ranked if x not in ob["slots"]],
+                                  actual={str(r): {str(j): w for j, w in v.items()}
+                                          for r, v in actual.items()})
 
     teams = {
         r.team: {"conf": r.conference,

@@ -46,6 +46,9 @@
   .row.won .name { font-weight:700; } .row.lost .name { color:var(--muted); }
   .row.out .name { text-decoration:line-through; color:var(--muted); }
   .bust { font-size:11px; color:var(--miss); padding:3px 8px; }
+  .fin { font-size:10px; color:var(--muted); padding:2px 8px; letter-spacing:.06em;
+         text-transform:uppercase; }
+  .score.real b { color:var(--accent); }
   .row.drag { cursor:grab; }
   .row.over, .pool.over { outline:2px dashed var(--accent); outline-offset:-2px; }
   .row.sel { outline:2px solid var(--accent); outline-offset:-2px; }
@@ -93,10 +96,50 @@ D.order.forEach((t, i) => ORDER[t] = i);
 let S, OD = null;            // state, and the odds cached against it
 // the committee's bracket is the bracket: it opens straight into picking, unedited
 const LOCKED = D.basis === "official";
+// Real results (official bracket only), {round: {match: winner}} from the data. They
+// are settled: shown as final, simulated around, scored, and closed to new picks.
+const ACT = {};
+Object.entries(D.actual || {}).forEach(([r, v]) =>
+  Object.entries(v).forEach(([j, w]) => (ACT[+r] ||= {})[+j] = w));
+const REAL = (r, j) => (ACT[r] || {})[j] || null;
+let REALDONE = 0, LOST = new Set();   // rounds finished for real; teams beaten for real
+
+// The reader's picks on the official bracket are kept on this device, so a bracket
+// filled in once is still there, and still scored, when the results come in.
+const KEY = `cv19vb:${D.season}:${D.basis}:picks`;
+function savePicks() {
+  if (!LOCKED) return;
+  try { localStorage.setItem(KEY, JSON.stringify(S.picks)); } catch (e) {}
+}
+function loadPicks() {
+  if (!LOCKED) return {};
+  try { return cleanPicks(JSON.parse(localStorage.getItem(KEY) || "{}")); } catch (e) { return {}; }
+}
+function cleanPicks(p) {                               // keep only this field's teams
+  const field = new Set(D.slots), out = {};
+  for (const [r, v] of Object.entries(p || {}))
+    for (const [j, t] of Object.entries(v || {})) if (field.has(t)) (out[r] ||= {})[j] = t;
+  return out;
+}
 
 function fresh() {
-  S = {slots: D.slots.slice(), pool: D.pool.slice(), round: LOCKED ? 1 : 0, picks: {},
+  S = {slots: D.slots.slice(), pool: D.pool.slice(), round: LOCKED ? 1 : 0, picks: loadPicks(),
        results: {}, view: 0, sel: null, filter: ""};
+  // walk the real results through the bracket: who lost, and which rounds are over
+  const rr = {};
+  LOST = new Set(); REALDONE = 0;
+  for (let r = 1; r <= 6; r++) {
+    rr[r] = Array(nM(r)).fill(null);
+    for (const [j, w] of Object.entries(ACT[r] || {})) {
+      rr[r][+j] = w;
+      const [a, b] = teamsIn(r, +j, S.slots, rr);
+      LOST.add(a === w ? b : a);
+    }
+  }
+  while (REALDONE < 6 && Object.keys(ACT[REALDONE + 1] || {}).length === nM(REALDONE + 1)) {
+    REALDONE++; S.results[REALDONE] = rr[REALDONE].slice();
+  }
+  if (LOCKED) S.round = REALDONE + 1;
   OD = null;
 }
 
@@ -129,19 +172,22 @@ function teamsIn(r, j, slots, res) {
 }
 const regionOf = (r, j) => r <= 4 ? Math.floor(j / (16 >> r)) : null;
 const seedOf = t => { const i = S.slots.indexOf(t); return i < 0 ? null : SEEDS[i]; };
+// who is in a match: the simulated winners of the matches before it, else the real
+// winners, else the reader's picks
 function shownIn(r, j) {
-  if (r === 1 || S.results[r - 1]) return teamsIn(r, j, S.slots, S.results);
-  const p = S.picks[r - 1] || {};
-  return (r === 5 ? SEMIS[j] : [2 * j, 2 * j + 1]).map(g => p[g] || null);
+  if (r === 1) return teamsIn(1, j, S.slots, S.results);
+  const p = S.picks[r - 1] || {}, sim = S.results[r - 1] || [];
+  return (r === 5 ? SEMIS[j] : [2 * j, 2 * j + 1]).map(g => sim[g] || REAL(r - 1, g) || p[g] || null);
 }
 const nextOf = (r, j) => r <= 3 ? j >> 1 : r === 4 ? SEMIS.findIndex(s => s.includes(j)) : 0;
-const isOut = t => S.round > 1 && !S.results[S.round - 1].includes(t);
+const isOut = t => LOST.has(t) ||
+  (S.round > 1 && !!S.results[S.round - 1] && !S.results[S.round - 1].includes(t));
 
 function simRound(r, slots, res) {
   const out = [];
   for (let j = 0; j < nM(r); j++) {
     const [a, b] = teamsIn(r, j, slots, res);
-    out.push(Math.random() < prob(a, b, hostOf(r, j, slots)) ? a : b);
+    out.push(REAL(r, j) || (Math.random() < prob(a, b, hostOf(r, j, slots)) ? a : b));
   }
   return out;
 }
@@ -149,23 +195,24 @@ function simRound(r, slots, res) {
 // ------------------------------------------------------------------ actions
 function lockField() { S.round = 1; S.sel = null; draw(); }
 function pick(r, j, t) {
-  if (S.round < 1 || r < S.round || isOut(t) || !shownIn(r, j).includes(t)) return;
+  if (S.round < 1 || r < S.round || REAL(r, j) || isOut(t) || !shownIn(r, j).includes(t)) return;
   const p = (S.picks[r] ||= {}), old = p[j];
   p[j] = t;
   for (let rr = r + 1, k = nextOf(r, j); old && old !== t && rr <= 6; k = nextOf(rr, k), rr++) {
     if ((S.picks[rr] || {})[k] !== old) break;
     delete S.picks[rr][k];
   }
-  draw();
+  savePicks(); draw();
 }
 function pickFavorites() {
   const r = S.round; S.picks[r] ||= {};
   for (let j = 0; j < nM(r); j++) {
-    if (S.picks[r][j]) continue;                        // never overwrite a real pick
-    const [a, b] = teamsIn(r, j, S.slots, S.results);
+    if (S.picks[r][j] || REAL(r, j)) continue;          // never overwrite a pick, or pick after the fact
+    const [a, b] = shownIn(r, j);
+    if (!a || !b) continue;
     S.picks[r][j] = prob(a, b, hostOf(r, j, S.slots)) >= 0.5 ? a : b;
   }
-  draw();
+  savePicks(); draw();
 }
 function simulate() {
   const r = S.round;
@@ -176,7 +223,7 @@ function simulate() {
 }
 function reroll() {                                     // replay the last round played
   const r = S.round - 1;
-  if (r < 1) return;
+  if (r < 1 || r <= REALDONE) return;                   // a real round is not re-rolled
   delete S.results[r];
   S.round = r; simulate();
 }
@@ -187,14 +234,14 @@ function autoplay() {
   while (S.round <= 6) {
     const r = S.round; S.picks[r] ||= {};
     for (let j = 0; j < nM(r); j++) {
-      if (S.picks[r][j]) continue;
+      if (S.picks[r][j] || REAL(r, j)) continue;
       const [a, b] = teamsIn(r, j, S.slots, S.results);
       S.picks[r][j] = prob(a, b, hostOf(r, j, S.slots)) >= 0.5 ? a : b;
     }
     S.results[r] = simRound(r, S.slots, S.results);
     S.round = r + 1;
   }
-  S.sel = null; OD = null; S.view = 4; draw();
+  S.sel = null; OD = null; S.view = 4; savePicks(); draw();
 }
 function chalk(slots, picks = {}) {
   const res = {}, own = {};
@@ -236,7 +283,8 @@ function makePDF(filled = false) {
   };
 
   doc.setFont("helvetica", "bold"); doc.setFontSize(15); doc.setTextColor(ink);
-  const played = Object.keys(R).length > 0;     // a blank bracket prints as one
+  // a blank bracket prints as one; real results alone do not make it a simulation
+  const played = Object.keys(R).some(r => filled || +r > REALDONE);
   doc.text(`NCAA Women's Volleyball Tournament ${D.season}` +
            (filled ? (mine ? ": your bracket" : ": the predictor's bracket") : played ? ": a simulated bracket" : ""), M, M + 8);
   doc.setFont("helvetica", "normal"); doc.setFontSize(8.5); doc.setTextColor(90);
@@ -372,8 +420,9 @@ function makePDF(filled = false) {
 }
 
 function reset() {
-  if (!confirm(LOCKED ? "Start over? Picks and results are cleared."
+  if (!confirm(LOCKED ? "Start over? Your picks and any simulated results are cleared; real results stay."
                       : "Start over from the projected field? Picks and results are cleared.")) return;
+  if (LOCKED) try { localStorage.removeItem(KEY); } catch (e) {}
   fresh(); draw();
 }
 
@@ -421,16 +470,50 @@ function odds(n = 4000) {
 }
 
 // ------------------------------------------------------------------ scoring
+// Two scores on the official bracket: against the real results so far, and against
+// any rounds the reader has simulated beyond them. A projected bracket has only the second.
 function scoreboard() {
-  let pts = 0, possible = 0, parts = [];
+  let pts = 0, possible = 0, parts = [], rp = 0, rposs = 0, rparts = [];
   for (let r = 1; r <= 6; r++) {
+    const pk = S.picks[r] || {};
+    const real = Object.entries(ACT[r] || {});
+    if (real.length) {
+      const ok = real.filter(([j, w]) => pk[j] === w).length;
+      rp += ok * PTS[r]; rposs += real.length * PTS[r];
+      rparts.push(`${RN[r]}: ${ok}/${real.length}`);
+    }
     if (!S.results[r]) continue;
-    let ok = 0;
-    for (let j = 0; j < nM(r); j++) if ((S.picks[r] || {})[j] === S.results[r][j]) ok++;
-    pts += ok * PTS[r]; possible += nM(r) * PTS[r];
-    parts.push(`${RN[r]}: ${ok}/${nM(r)}`);
+    let ok = 0, n = 0;
+    for (let j = 0; j < nM(r); j++) {
+      if (REAL(r, j)) continue;                         // scored above, for real
+      n++; if (pk[j] === S.results[r][j]) ok++;
+    }
+    if (!n) continue;
+    pts += ok * PTS[r]; possible += n * PTS[r];
+    parts.push(`${RN[r]}: ${ok}/${n}`);
   }
-  return {pts, possible, parts};
+  return {pts, possible, parts, rp, rposs, rparts};
+}
+
+// a bracket file: the picks, to keep or to load on another device
+function saveFile() {
+  const blob = new Blob([JSON.stringify({season: D.season, basis: D.basis, picks: S.picks}, null, 1)],
+                        {type: "application/json"});
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob); a.download = `my_bracket_${D.season}.json`; a.click();
+}
+function loadFile(file) {
+  const fr = new FileReader();
+  fr.onload = () => {
+    try {
+      const d = JSON.parse(fr.result), p = cleanPicks(d.picks || d);
+      const n = Object.values(p).reduce((k, v) => k + Object.keys(v).length, 0);
+      if (!n) throw new Error("it has no picks from this bracket's teams");
+      S.picks = p; savePicks(); OD = null; draw();
+      alert(`Loaded ${n} picks. They are saved on this device and scored as results come in.`);
+    } catch (e) { alert("Could not read that file: " + e.message); }
+  };
+  fr.readAsText(file);
 }
 
 // ------------------------------------------------------------------ drawing
@@ -455,10 +538,11 @@ function row(t, opts) {
 function matchBox(r, j) {
   const [a, b] = shownIn(r, j);
   const host = hostOf(r, j, S.slots);
-  const done = S.results[r] ? S.results[r][j] : null;
+  const real = REAL(r, j);
+  const done = (S.results[r] ? S.results[r][j] : null) || real;
   const pk = (S.picks[r] || {})[j];
-  const live = S.round >= 1 && r >= S.round && a && b;
-  const cur = S.round === r && a && b;
+  const live = S.round >= 1 && r >= S.round && a && b && !real;
+  const cur = S.round === r && a && b && !real;
   const bust = pk && a && b && pk !== a && pk !== b;
   const pa = a && b ? prob(a, b, host) : null;
   const one = (t, p, slotIdx) => {
@@ -479,7 +563,7 @@ function matchBox(r, j) {
     return row(t, o);
   };
   const ia = r === 1 ? 2 * j : null;
-  return `<div class="match${cur ? " current" : ""}">${one(a, pa, ia)}${one(b, pa == null ? null : 1 - pa, ia == null ? null : ia + 1)}${bust ? `<div class="bust">Your pick, ${esc(pk)}, was knocked out</div>` : ""}</div>`;
+  return `<div class="match${cur ? " current" : ""}">${one(a, pa, ia)}${one(b, pa == null ? null : 1 - pa, ia == null ? null : ia + 1)}${real ? `<div class="fin">Final</div>` : ""}${bust ? `<div class="bust">Your pick, ${esc(pk)}, was knocked out</div>` : ""}</div>`;
 }
 
 function regionView(g) {
@@ -550,6 +634,9 @@ function draw() {
     return `<span class="n">${k}/${per}</span>`;
   };
   let bar, help;
+  const fileButtons = LOCKED ? `<button id="save" title="Download your picks as a file you can load later or on another device">Save bracket file</button>
+      <button id="loadbtn" title="Load picks from a bracket file">Load bracket file</button>
+      <input type="file" id="load" accept=".json,application/json" style="display:none">` : "";
   if (r === 0) {
     bar = `<span class="stage">Set the field</span>
       <button class="primary" id="lock">Lock the field and start picking</button>
@@ -563,17 +650,20 @@ function draw() {
       <span class="help" style="margin:0">${done} of ${nM(r)} picked</span>
       <button id="fav" title="Picks the favorite in every match of this round you have not picked">This round's favorites</button>
       <button class="primary" id="sim">Simulate the ${RN[r].toLowerCase()}</button>
-      <button id="reroll" ${r > 1 ? "" : "disabled"}>Re-roll the ${r > 1 ? RN[r - 1].toLowerCase() : "last round"}</button>
+      <button id="reroll" ${r - 1 > REALDONE ? "" : "disabled"}>Re-roll the ${r - 1 > REALDONE ? RN[r - 1].toLowerCase() : "last round"}</button>
       <button id="auto" title="Picks the favorite in every match you have not picked and plays out every remaining round">Pick Favorites</button>
       <button id="pdf">Download PDF</button>
       <button id="pdffill" title="A one-page PDF of your picks, with the favorite in every match you have not picked, first round through the final">Download pre-filled bracket</button>
+      ${fileButtons}
       <button id="reset">Start over</button>`;
-    help = `Click a team to pick it and it moves on to its next match, so you can fill the bracket out to a champion before simulating anything. Changing a pick clears that team from the later rounds you had it in. A pick whose team is knocked out stays on your bracket and scores nothing. The percentages are the predictor's win chances, with the home edge for campus hosts in the first two rounds. Unpicked matches score nothing. This round's favorites picks the likelier team in every match of this round you have not picked yourself; Pick Favorites does that for every round and plays the tournament out.`;
+    help = `Click a team to pick it and it moves on to its next match, so you can fill the bracket out to a champion before simulating anything. Changing a pick clears that team from the later rounds you had it in. A pick whose team is knocked out stays on your bracket and scores nothing. The percentages are the predictor's win chances, with the home edge for campus hosts in the first two rounds. Unpicked matches score nothing. This round's favorites picks the likelier team in every match of this round you have not picked yourself; Pick Favorites does that for every round and plays the tournament out.` +
+      (LOCKED ? ` Real results fill in as they are played, marked Final, and are scored against your picks; a match already played cannot be picked. Your picks are saved on this device. Save bracket file keeps a copy you can load anywhere.` : "");
   } else {
     bar = `<span class="stage">Tournament complete</span>
       <button class="primary" id="pdf">Download PDF</button>
       <button id="pdffill" title="A one-page PDF of your picks, with the favorite in every match you have not picked, first round through the final">Download pre-filled bracket</button>
-      <button id="reroll">Re-roll the final</button><button id="reset">Start over</button>`;
+      ${fileButtons}
+      <button id="reroll" ${REALDONE < 6 ? "" : "disabled"}>Re-roll the final</button><button id="reset">Start over</button>`;
     help = "";
   }
   const tabs = [0, 1, 2, 3].map(g => `<button data-view="${g}" class="${S.view === g ? "on" : ""}">${esc(regionName(g))} region${r >= 1 && r <= 4 ? picksIn(r, g) : ""}</button>`)
@@ -586,9 +676,11 @@ function draw() {
   const champ = S.results[6] ? `<div class="champ">Champion: ${esc(S.results[6][0])}</div>` : "";
   document.getElementById("app").innerHTML = `
     <div class="bar">${bar}</div>${help ? `<p class="help">${help}</p>` : ""}
-    <div class="score"><span>Your score <b>${sc.pts}</b> of ${sc.possible} possible so far</span>
+    ${LOCKED ? `<div class="score real"><span>Your score against the real results <b>${sc.rp}</b> of ${sc.rposs} so far</span>
+      ${sc.rparts.map(p => `<span>${p}</span>`).join("")}</div>` : ""}
+    ${!LOCKED || sc.possible ? `<div class="score"><span>${LOCKED ? "In your simulation" : "Your score"} <b>${sc.pts}</b> of ${sc.possible} possible so far</span>
       ${sc.parts.map(p => `<span>${p}</span>`).join("")}
-      <span>Points per correct pick: 1, 2, 4, 8, 16, 32</span></div>
+      <span>Points per correct pick: 1, 2, 4, 8, 16, 32</span></div>` : ""}
     ${champ}<div class="tabs">${tabs}</div>${body}`;
   wire();
 }
@@ -604,6 +696,9 @@ function wire() {
   $("pdf") && ($("pdf").onclick = () => {
     try { makePDF(); } catch (e) { alert("Could not build the PDF: " + e.message); }
   });
+  $("save") && ($("save").onclick = saveFile);
+  $("loadbtn") && ($("loadbtn").onclick = () => $("load").click());
+  $("load") && ($("load").onchange = e => { if (e.target.files[0]) loadFile(e.target.files[0]); });
   $("pdffill") && ($("pdffill").onclick = () => {
     try { makePDF(true); } catch (e) { alert("Could not build the PDF: " + e.message); }
   });
